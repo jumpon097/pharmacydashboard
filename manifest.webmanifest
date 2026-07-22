@@ -1,0 +1,22 @@
+{
+  "name": "UBCH Pharmacy Digital Portal V4",
+  "short_name": "UBCH Pharmacy",
+  "description": "ศูนย์รวมระบบงาน Pharmacy Dashboard และ Pharmacy AI Analyst พร้อม Google Login และระบบอนุมัติผ่านอีเมล",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fffafc",
+  "theme_color": "#8c1b67",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#8c1b67" />
+  <meta name="description" content="ศูนย์รวมระบบงาน Pharmacy Dashboard และ Pharmacy AI Analyst พร้อม Google Login และระบบขออนุมัติผ่านอีเมล" />
+  <title>UBCH Pharmacy Digital Portal V4</title>
+  <link rel="icon" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://accounts.google.com/gsi/client?hl=th" async defer></script>
+</head>
+<body>
+  <div class="auth-gate" id="authGate" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="auth-backdrop auth-orb-one"></div>
+    <div class="auth-backdrop auth-orb-two"></div>
+    <section class="login-card">
+      <div class="login-brand">
+        <img src="assets/ubch-mark.png" alt="ตราโรงพยาบาลมะเร็งอุบลราชธานี">
+        <div><strong>UBCH Pharmacy</strong><span>Digital Portal</span></div>
+      </div>
+      <div class="login-hero">
+        <img src="assets/lotus-mascot.png" alt="มาสคอตน้องดอกบัว">
+        <div class="login-badge">พื้นที่สำหรับบุคลากร</div>
+      </div>
+      <span class="section-kicker">SECURE ACCESS</span>
+      <h1 id="loginTitle">เข้าสู่ระบบด้วยบัญชี Google</h1>
+      <p>เข้าสู่ศูนย์รวม Web App, Dashboard และ Pharmacy AI Analyst ของกลุ่มงานเภสัชกรรม</p>
+      <div class="google-login-slot" id="googleSignInButton" aria-live="polite"></div>
+      <div class="auth-message" id="authMessage" role="status"></div>
+
+      <section class="approval-panel" id="approvalPanel" hidden aria-live="polite">
+        <div class="approval-icon" id="approvalIcon">✉️</div>
+        <h2 id="approvalTitle">ขอสิทธิ์เข้าใช้งาน</h2>
+        <p id="approvalText">บัญชีนี้ยังไม่ได้รับอนุมัติ คุณสามารถส่งคำขอไปยังผู้ดูแลระบบได้</p>
+        <div class="approval-user" id="approvalUser" hidden>
+          <img id="approvalAvatar" src="assets/ubch-mark.png" alt="รูปบัญชี Google">
+          <div><strong id="approvalName">ผู้ใช้งาน</strong><span id="approvalEmail"></span></div>
+        </div>
+        <button class="approval-button" id="requestAccessButton" type="button">ส่งคำขออนุมัติทางอีเมล</button>
+        <button class="approval-secondary" id="retrySignInButton" type="button">ใช้บัญชี Google อื่น</button>
+        <small id="approvalHint">เมื่อผู้ดูแลกดอนุมัติจากอีเมล ให้กลับมาเข้าสู่ระบบอีกครั้ง</small>
+      </section>
+
+      <div class="login-security-note"><span>🔐</span><p>ระบบใช้บัญชี Google เพื่อยืนยันตัวตน ผู้ที่ยังไม่มีสิทธิ์สามารถส่งคำขออนุมัติไปยังอีเมลผู้ดูแลได้</p></div>
+      <noscript><p class="auth-error">กรุณาเปิดใช้งาน JavaScript เพื่อเข้าสู่ระบบ</p></noscript>
+    </section>
+  </div>
+
+  <div class="app-shell is-locked" id="appShell" aria-hidden="true" inert>
+  <a class="skip-link" href="#portal">ข้ามไปยังรายการระบบ</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="หน้าหลัก UBCH Pharmacy Digital Portal">
+        <img src="assets/ubch-mark.png" alt="ตราโรงพยาบาลมะเร็งอุบลราชธานี" />
+        <span><strong>UBCH Pharmacy</strong><small>Digital Portal</small></span>
+      </a>
+      <nav class="main-nav" aria-label="เมนูหลัก">
+        <a href="#ai-analyst">AI Analyst</a>
+        <a href="#portal">Web Apps</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#video-km">Video KM</a>
+        <a href="https://lin.ee/oKDQeVq" target="_blank" rel="noopener">LINE</a>
+      </nav>
+      <div class="header-actions">
+        <div class="user-chip" id="userChip" hidden>
+          <img id="userAvatar" src="assets/ubch-mark.png" alt="รูปผู้ใช้">
+          <span><strong id="userName">ผู้ใช้งาน</strong><small id="userEmail"></small></span>
+          <button id="logoutButton" type="button" aria-label="ออกจากระบบ">ออก</button>
+        </div>
+        <button class="icon-button" id="themeToggle" type="button" aria-label="เปลี่ยนโหมดสี">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-orb orb-one"></div><div class="hero-orb orb-two"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span> กลุ่มงานเภสัชกรรม โรงพยาบาลมะเร็งอุบลราชธานี</div>
+          <h1>ระบบงานและ<br><em>Pharmacy Dashboard</em></h1>
+          <p>รวม Web App เครื่องมือทำงาน Dashboard และรายงานสำคัญไว้ในเว็บไซต์เดียว ค้นหาได้ง่าย เปิดเต็มหน้าจอ และใช้งานได้ทั้งคอมพิวเตอร์ แท็บเล็ต และโทรศัพท์</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#ai-analyst">ถาม Pharmacy AI</a>
+            <a class="button secondary" href="#portal">เปิดระบบงาน</a>
+          </div>
+          <div class="hero-stats">
+            <div><strong id="totalCount">50</strong><span>ระบบและรายงาน</span></div>
+            <div><strong id="dashboardCount">37</strong><span>Dashboard Links</span></div>
+            <div><strong>24/7</strong><span>เข้าถึงผ่านเว็บ</span></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="visual-card">
+            <img class="pharmacist-mascot" src="assets/pharmacist-mascot.png" alt="มาสคอตเภสัชกรในคลังยา" />
+            <div class="visual-label"><span class="status-dot"></span>น้องคลังยา พร้อมช่วยค้นหาระบบ</div>
+          </div>
+          <div class="mini-card mini-one">📦 <span>คลังยาและรายงาน</span></div>
+          <div class="mini-card mini-two">📊 <span>Dashboard & KM</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ai-section" id="ai-analyst">
+      <div class="container">
+        <div class="ai-intro">
+          <div>
+            <span class="section-kicker">PHARMACY AI ANALYST</span>
+            <h2>บอทอ่านและช่วยวิเคราะห์ Dashboard</h2>
+            <p>เปิด Pharmacy AI Analyst ภายใน Portal เพื่อช่วยค้นข้อมูล สรุปแนวโน้ม และเชื่อมต่อการใช้งานกับ Dashboard เดิมของคุณ โดยมีปุ่มเปิดเต็มหน้าจอและเปิดหน้าต้นทางสำรอง</p>
+          </div>
+          <div class="ai-actions">
+            <button class="button secondary compact" id="reloadBot" type="button">โหลดบอทใหม่</button>
+            <button class="button secondary compact" id="expandBot" type="button">เต็มหน้าจอ</button>
+            <a class="button primary compact" id="openBotExternal" href="#" target="_blank" rel="noopener">เปิดบอทโดยตรง ↗</a>
+          </div>
+        </div>
+        <div class="ai-workspace" id="aiWorkspace">
+          <div class="ai-toolbar">
+            <div class="ai-toolbar-title"><span class="status-dot"></span><strong>Pharmacy AI Analyst</strong><small id="botStatus">พร้อมโหลดหลังเข้าสู่ระบบ</small></div>
+            <button id="closeExpandedBot" type="button" aria-label="ปิดโหมดเต็มหน้าจอ">✕</button>
+          </div>
+          <div class="ai-frame-wrap">
+            <iframe id="aiBotFrame" title="Pharmacy AI Analyst" src="about:blank" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="clipboard-read; clipboard-write"></iframe>
+            <div class="ai-frame-loading" id="botLoading">
+              <img src="assets/pharmacist-mascot.png" alt="มาสคอตเภสัชกร">
+              <strong>กำลังเปิด Pharmacy AI Analyst</strong>
+              <span>หากระบบไม่แสดงในกรอบ ให้กด “เปิดบอทโดยตรง”</span>
+            </div>
+          </div>
+          <div class="ai-embed-note">
+            <span>ℹ️</span>
+            <p>การแสดงในกรอบต้องให้ Apps Script อนุญาต iframe ด้วย <code>XFrameOptionsMode.ALLOWALL</code> หากยังไม่อนุญาต ระบบยังเปิดผ่านปุ่มด้านบนได้ตามปกติ</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="portal-section" id="portal">
+      <div class="container">
+        <div class="section-heading split-heading">
+          <div><span class="section-kicker">DIGITAL WORK TOOLS</span><h2>เครื่องมือและ Web App</h2><p>ระบบที่พัฒนาเพื่อสนับสนุนงานจัดเวร รายงาน BCP P4P และการจัดการข้อมูลคลังยา</p></div>
+          <div class="count-pill"><b id="portalCount">12</b><span>ระบบ</span></div>
+        </div>
+        <div class="portal-toolbar">
+          <label class="search-box"><span>⌕</span><input id="portalSearch" type="search" placeholder="ค้นหา Web App เช่น จัดเวร, BCP, P4P, Stock..." autocomplete="off"><kbd>/</kbd></label>
+          <div class="filter-row" id="portalFilters"></div>
+        </div>
+        <div class="system-grid" id="portalGrid"></div>
+        <div class="empty-state" id="portalEmpty" hidden><div>🔎</div><h3>ไม่พบระบบที่ค้นหา</h3><p>ลองใช้คำค้นที่สั้นลง หรือเลือก “ทั้งหมด”</p></div>
+      </div>
+    </section>
+
+    <section class="dashboard-section" id="dashboard">
+      <div class="container">
+        <div class="section-heading split-heading dashboard-title">
+          <div><span class="section-kicker">PHARMACY DASHBOARD</span><h2>Dashboard และรายงานเภสัชกรรม</h2><p>นำรายการทั้งหมดจาก Pharmacy Dashboard เดิมมาจัดใหม่แบบเต็มหน้า โดยไม่ฝังในกรอบ Google Sites</p></div>
+          <div class="count-pill"><b>37</b><span>รายงาน</span></div>
+        </div>
+        <div class="dashboard-toolbar">
+          <label class="search-box"><span>⌕</span><input id="dashboardSearch" type="search" placeholder="ค้นหารายงาน เช่น คงคลัง, แพ้ยา, เคมี, เวลารอคอย..." autocomplete="off"><kbd>D</kbd></label>
+          <div class="dashboard-jumps" id="dashboardJumps"></div>
+        </div>
+        <div id="dashboardGroups"></div>
+        <div class="empty-state" id="dashboardEmpty" hidden><div>📊</div><h3>ไม่พบรายงานที่ค้นหา</h3><p>ลองค้นด้วยคำสั้น ๆ เช่น “ยา”, “เคมี” หรือ “ผู้ป่วย”</p></div>
+      </div>
+    </section>
+
+    <section class="video-section" id="video-km">
+      <div class="container video-shell">
+        <div class="video-copy">
+          <span class="section-kicker">VIDEO KNOWLEDGE MANAGEMENT</span>
+          <h2>แนะนำการใช้งาน (Video KM)</h2>
+          <p>วิดีโอแนะนำการใช้งานระบบสารสนเทศเภสัชกรรมจากหน้าเดิม สามารถรับชมได้โดยตรงจากเว็บไซต์ใหม่</p>
+          <a class="text-link" href="https://www.youtube.com/watch?v=rNA_QfQHXqA" target="_blank" rel="noopener">เปิดดูบน YouTube ↗</a>
+        </div>
+        <div class="video-frame"><iframe src="https://www.youtube.com/embed/rNA_QfQHXqA" title="วิดีโอแนะนำระบบสารสนเทศเภสัชกรรม" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+      </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <div class="container about-grid">
+        <div class="about-mascot-card"><div class="lotus-glow"></div><img src="assets/lotus-mascot.png" alt="มาสคอตน้องดอกบัว"></div>
+        <div class="about-copy">
+          <span class="section-kicker">ONE PORTAL, ALL PHARMACY WORKFLOWS</span>
+          <h2>รวม Dashboard และ Pharmacy AI Analyst ใน Portal เดียว</h2>
+          <p>Portal รุ่นนี้รวม Web App, Pharmacy Dashboard, Video KM และ Pharmacy AI Analyst พร้อมระบบเข้าสู่ระบบด้วยบัญชี Google โดยรายงานต่าง ๆ ยังเปิดหน้าต้นทางโดยตรงเพื่อใช้พื้นที่เต็มจอ</p>
+          <div class="about-points">
+            <div><span>01</span><p><strong>รวมครบ</strong> Web App 12 ระบบ, Dashboard 37 รายการ และ Pharmacy AI Analyst</p></div>
+            <div><span>02</span><p><strong>ค้นหาง่าย</strong> ค้นชื่อระบบและรายงานได้แยกตามส่วน</p></div>
+            <div><span>03</span><p><strong>ควบคุมการเข้าถึง</strong> รองรับ Google Login พร้อมส่งคำขออนุมัติทางอีเมลและบันทึกสิทธิ์ใน Google Sheet</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand"><img src="assets/ubch-logo-full.png" alt="โลโก้โรงพยาบาลมะเร็งอุบลราชธานี"><div><strong>กลุ่มงานเภสัชกรรม</strong><span>โรงพยาบาลมะเร็งอุบลราชธานี</span></div></div>
+      <div class="footer-meta"><div class="visitor-box"><span>จำนวนการเข้าชม</span><strong id="visitorCount">—</strong></div><p>พัฒนาโดย ภก.จุมพล อุทธา · โทร 2808 · Portal V4</p></div>
+    </div>
+  </footer>
+
+  <div class="floating-actions">
+    <button class="ai-float" id="aiFloat" type="button" aria-label="เปิด Pharmacy AI Analyst"><img src="assets/pharmacist-mascot.png" alt=""><span>Pharmacy AI</span></button>
+    <a class="messenger-float" href="https://m.me/pharmacyubcc" target="_blank" rel="noopener" aria-label="ติดต่อผ่าน Messenger">💬<span>Messenger</span></a>
+    <a class="line-float" href="https://lin.ee/oKDQeVq" target="_blank" rel="noopener" aria-label="เพิ่มเพื่อนทาง LINE"><span class="line-bubble">คุยกับน้องคลังยา</span><span class="mascot-wrap"><img src="assets/lotus-mascot.png" alt=""><b>LINE</b></span></a>
+  </div>
+  <button class="back-to-top" id="backToTop" type="button" aria-label="กลับขึ้นด้านบน">↑</button>
+  </div>
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
