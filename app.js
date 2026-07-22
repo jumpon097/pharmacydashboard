@@ -388,6 +388,107 @@ async function initVisitorCounter(){
 renderPortalFilters();renderPortal();renderDashboardJumps();renderDashboard();initVisitorCounter();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
+
+// ==========================================
+// Video KM gallery carousel V4.2
+// ==========================================
+const videoKmItems = [
+  {
+    id: 'rNA_QfQHXqA',
+    title: 'วิดีโอ KM ตอนที่ 1',
+    note: 'เริ่มเล่นตั้งแต่ต้นวิดีโอ',
+    start: 0,
+    watchUrl: 'https://www.youtube.com/watch?v=rNA_QfQHXqA'
+  },
+  {
+    id: 'hDa_hqMpC_8',
+    title: 'วิดีโอ KM ตอนที่ 2',
+    note: 'เริ่มเล่นที่เวลา 00:25',
+    start: 25,
+    watchUrl: 'https://www.youtube.com/watch?v=hDa_hqMpC_8&t=25s'
+  },
+  {
+    id: '9i3Gwr-IZTE',
+    title: 'วิดีโอ KM ตอนที่ 3',
+    note: 'เริ่มเล่นที่เวลา 00:21',
+    start: 21,
+    watchUrl: 'https://www.youtube.com/watch?v=9i3Gwr-IZTE&t=21s'
+  },
+  {
+    id: 'Fr7rOUJxU9g',
+    title: 'วิดีโอ KM ตอนที่ 4',
+    note: 'เริ่มเล่นที่เวลา 32:17',
+    start: 1937,
+    watchUrl: 'https://www.youtube.com/watch?v=Fr7rOUJxU9g&t=1937s'
+  }
+];
+
+const videoCarousel = document.querySelector('#videoCarousel');
+const videoPlayer = document.querySelector('#videoPlayer');
+const videoTitle = document.querySelector('#videoTitle');
+const videoNote = document.querySelector('#videoNote');
+const videoPosition = document.querySelector('#videoPosition');
+const videoYoutubeLink = document.querySelector('#videoYoutubeLink');
+const videoThumbnails = document.querySelector('#videoThumbnails');
+const videoPrev = document.querySelector('#videoPrev');
+const videoNext = document.querySelector('#videoNext');
+let activeVideoIndex = 0;
+
+function buildVideoEmbedUrl(item) {
+  const params = new URLSearchParams({ rel: '0', modestbranding: '1', playsinline: '1' });
+  if (item.start > 0) params.set('start', String(item.start));
+  return `https://www.youtube-nocookie.com/embed/${item.id}?${params.toString()}`;
+}
+
+function renderVideoThumbnails() {
+  if (!videoThumbnails) return;
+  videoThumbnails.innerHTML = videoKmItems.map((item, index) => `
+    <button class="video-thumb" type="button" role="tab" aria-selected="${index === activeVideoIndex}" tabindex="${index === activeVideoIndex ? '0' : '-1'}" data-video-index="${index}" aria-label="เปิด ${safeText(item.title)}">
+      <span class="video-thumb-number">${index + 1}</span>
+      <img src="https://i.ytimg.com/vi/${item.id}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+      <span class="video-thumb-copy"><strong>${safeText(item.title)}</strong><span>${safeText(item.note)}</span></span>
+    </button>
+  `).join('');
+
+  videoThumbnails.querySelectorAll('.video-thumb').forEach(button => {
+    button.addEventListener('click', () => selectVideo(Number(button.dataset.videoIndex), true));
+  });
+}
+
+function selectVideo(index, focusThumbnail = false) {
+  if (!videoPlayer || !videoKmItems.length) return;
+  activeVideoIndex = (index + videoKmItems.length) % videoKmItems.length;
+  const item = videoKmItems[activeVideoIndex];
+  videoPlayer.src = buildVideoEmbedUrl(item);
+  videoPlayer.title = item.title;
+  videoTitle.textContent = item.title;
+  videoNote.textContent = item.note;
+  videoPosition.textContent = `วิดีโอ ${activeVideoIndex + 1} จาก ${videoKmItems.length}`;
+  videoYoutubeLink.href = item.watchUrl;
+  renderVideoThumbnails();
+
+  if (focusThumbnail) {
+    const activeThumb = videoThumbnails?.querySelector(`[data-video-index="${activeVideoIndex}"]`);
+    activeThumb?.focus({ preventScroll: true });
+    activeThumb?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+}
+
+videoPrev?.addEventListener('click', () => selectVideo(activeVideoIndex - 1));
+videoNext?.addEventListener('click', () => selectVideo(activeVideoIndex + 1));
+videoCarousel?.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft') {
+    event.preventDefault();
+    selectVideo(activeVideoIndex - 1, true);
+  }
+  if (event.key === 'ArrowRight') {
+    event.preventDefault();
+    selectVideo(activeVideoIndex + 1, true);
+  }
+});
+
+renderVideoThumbnails();
+
 // ==========================================
 // Pharmacy AI Analyst integration
 // ==========================================

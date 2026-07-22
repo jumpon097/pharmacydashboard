@@ -1,4 +1,24 @@
-# UBCH Pharmacy Digital Portal V4
+# UBCH Pharmacy Digital Portal V4.2
+
+
+## V4.2 — Video KM Gallery Carousel
+
+- เปลี่ยนส่วน Video KM จากวิดีโอเดียวเป็นแกลเลอรี Carousel 4 รายการ
+- เลือกวิดีโอด้วยปุ่มก่อนหน้า–ถัดไป ภาพตัวอย่าง หรือปุ่มลูกศรซ้าย–ขวา
+- รองรับเวลาเริ่มต้นเฉพาะของแต่ละวิดีโอตามลิงก์ YouTube
+- ใช้ YouTube Privacy-Enhanced Embed (`youtube-nocookie.com`) และโหลดวิดีโอเพียงรายการเดียวในแต่ละครั้ง
+
+## V4.1 — ปรับลำดับหน้าแรก
+
+ลำดับเนื้อหาหลักเปลี่ยนเป็น:
+
+1. Pharmacy Dashboard และรายงาน
+2. Pharmacy AI Analyst
+3. เครื่องมือและ Web App
+4. Video KM
+
+เมนูด้านบนและปุ่มหลักใน Hero ถูกปรับให้เปิด Dashboard ก่อนเช่นเดียวกัน
+
 
 เวอร์ชันนี้รวม Web App, Pharmacy Dashboard, Pharmacy AI Analyst, Google Login และระบบ **ขอสิทธิ์ผ่านอีเมลผู้ดูแล**
 
