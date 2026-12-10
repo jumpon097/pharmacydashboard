@@ -260,7 +260,7 @@ const dashboardSections = [
       },
       {
         "name": "เวลารอคอยเคมี",
-        "url": "https://lookerstudio.google.com/embed/reporting/95993153-2643-44fc-b941-2aafcdb13007/page/sIqnD",
+        "url": "https://sites.google.com/site/ubccmedstock/chemo-waitingtime",
         "icon": "timer"
       },
       {
